@@ -1,0 +1,20 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary & archive files (avoid pushing large lab artifacts/pcaps)
+*.tmp
+*.log
+*.pcap
+*.pcapng
+*.evtx
+*.zip
+*.7z
+*.rar
