@@ -289,7 +289,7 @@ sequenceDiagram
     V2-->>A: [398.466s] SMB2 Session Setup Response (NTLMSSP_CHALLENGE, Target: ACCOUNTINGPC)
     A->>V2: SMB2 Session Setup Request (NTLMSSP_AUTH: CYBERCACTUS\janesmith)
     V2-->>A: [398.591s] Frame 250: Authentication Succeeded!
-    A<-->V2: [398.605s - 398.619s] Encrypted SMB3 Traffic -> Close (RST, ACK)
+    A<<->>V2: [398.605s - 398.619s] Encrypted SMB3 Traffic -> Close (RST, ACK)
 ```
 
 ### 3. Tường thuật tóm tắt & Biện pháp khắc phục
