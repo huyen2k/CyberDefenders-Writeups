@@ -21,6 +21,7 @@ CyberDefenders-Writeups/
 | # | Tên Lab | Mảng kỹ thuật | Công cụ sử dụng | MITRE ATT&CK | Báo cáo |
 | :-: | :--- | :--- | :--- | :--- | :---: |
 | 01 | Lab-Name-01 | SOC Operations | Splunk, Wireshark | T1059, T1071 | [Writeup](./SOC-Operations/Lab-Name-01/README.md) |
+| 02 | PoisonedCredentials | Network Forensics | Wireshark | T1557.001, T1021.002, T1078 | [Writeup](./Network-Forensics/PoisonedCredentials/README.md) |
 
 ## Phân loại mảng kỹ thuật
 
