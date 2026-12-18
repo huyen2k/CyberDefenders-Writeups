@@ -234,25 +234,6 @@ ip.dst == 192.168.232.215 and smb2
 
 ---
 
-## Gợi ý mở rộng điều tra (Deep-Dive trong `PoisonedCredentials.pcap`)
-
-Nếu muốn đào sâu hơn ngoài 5 câu hỏi của bài lab để rèn kỹ năng Network Forensics & DFIR, có thể tự kiểm tra thêm các điểm sau ngay trên tệp PCAP:
-
-1. **Truy tìm thời điểm đánh cắp hash ban đầu (Frame 56 -> Frame 233)**:
-   - Lọc `ip.addr == 192.168.232.215 && (smb || smb2 || http || ntlmssp)` để xem máy nạn nhân nào (`192.168.232.162` hay `192.168.232.176`) đã gửi gói `NTLMSSP_AUTH` đầu tiên cho kẻ tấn công sau khi bị đầu độc `fileshaare` / `prinetr`.
-2. **Trích xuất NTLMv2 Hash và thử bẻ khóa offline**:
-   - Từ gói `NTLMSSP_CHALLENGE` (Server Challenge) và `NTLMSSP_AUTH` (NTProofStr + Blob) trong phiên mà nạn nhân kết nối tới kẻ tấn công (hoặc dùng công cụ **PCredz** / **tshark**), ghép chuỗi hash chuẩn NTLMv2 và thử crack bằng **Hashcat (`-m 5600`)** với `rockyou.txt` để tìm mật khẩu dạng rõ của `janesmith`.
-3. **Kiểm tra cấu hình SMB Signing trên `AccountingPC`**:
-   - Mở **Frame 236** hoặc **Frame 239** (`SMB2 Negotiate Protocol Response` từ `192.168.232.176`), kiểm tra mục `Security mode`: xem `Signing enabled` và `Signing required` đang bật hay tắt. Nếu `Signing required = False`, hệ thống còn có nguy cơ cao bị tấn công **SMB Relay** mà không cần crack mật khẩu.
-4. **Phân tích hiện tượng xung đột tên NetBIOS (Frame 146, 153, 158)**:
-   - Trong ảnh câu 4 có xuất hiện gói `NBNS Registration response, Name is in conflict NB 192.168.232.148` từ `192.168.232.176` gửi tới `192.168.232.215`. Có thể đọc sâu các gói trước Frame 145 để xem `192.168.232.176` đang truy vấn tên nào trùng với Domain Controller `192.168.232.148` dẫn đến cảnh báo xung đột.
-5. **Hoàn thiện bản đồ mạng (Network Mapping)**:
-   - Lọc `arp || dhcp || kerberos || dns` để tìm thêm hostname của máy `192.168.232.162`, hostname của Domain Controller `192.168.232.148`, và xác nhận subnet mask (do broadcast là `192.168.235.255`, nhiều khả năng mạng đang dùng `/22` — `192.168.232.0/22`).
-6. **Viết & kiểm thử Detection Rule thực tế**:
-   - Thử viết một luật **Suricata** hoặc **Zeek** phát hiện một IP đơn lẻ gửi phản hồi LLMNR/NBNS/mDNS cho nhiều tên miền khác nhau (`fileshaare`, `prinetr`), sau đó chạy `suricata -r PoisonedCredentials.pcap` để kiểm chứng cảnh báo nổ ra đúng ở Frame 50 và Frame 145.
-
----
-
 ## Tổng kết: Toàn bộ diễn biến cuộc tấn công (Full Attack Reconstruction)
 
 ### 1. Dòng thời gian chi tiết (Timeline)
